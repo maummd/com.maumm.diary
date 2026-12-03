@@ -147,6 +147,29 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        /** 웹에서 만든 파일(PDF · 사진 · 엑셀 · 워드)을 저장하거나 카톡 · 메일 · 드라이브로 보냅니다. b64 = base64 */
+        @JavascriptInterface
+        public void shareFile(String name, String mime, String b64) {
+            runOnUiThread(() -> {
+                try {
+                    byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                    java.io.File dir = new java.io.File(getCacheDir(), "camera/share");
+                    dir.mkdirs();
+                    String safe = (name == null || name.isEmpty() ? "file" : name).replaceAll("[\\\\/:*?\"<>|]", "_");
+                    java.io.File f = new java.io.File(dir, safe);
+                    try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(data); }
+                    android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                    i.setType(mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+                    i.putExtra(android.content.Intent.EXTRA_STREAM, u);
+                    i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(android.content.Intent.createChooser(i, "저장 · 공유"));
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(MainActivity.this, "파일을 만들지 못했어요", android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
 
         @JavascriptInterface
         public void saveFile(String name, String mime, String content) {
