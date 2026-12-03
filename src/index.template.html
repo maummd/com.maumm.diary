@@ -124,6 +124,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]
 <script src="lib/maumm-today.js"></script>
 <script src="lib/maumm-tests.js"></script>
 <script src="lib/maumm-ai.js"></script>
+<script src="lib/maumm-share.js"></script>
 <script>/*CLOUD*/</script>
 <script>
 const W={
@@ -358,6 +359,7 @@ function vSetup(){
   V.innerHTML=`<h2>설정</h2><form class="form" id="sf">
   <div><label for="st">1회기 날짜</label><input id="st" type="date" value="${cfg.start}"><p class="muted">이 날짜부터 매주 같은 요일로 48회기 날짜를 계산해요. 지금은 3회기가 ${fmt(dateOf(3))}(${DOW[dateOf(3).getDay()]})이에요.</p></div>
   <div class="row"><button class="btn" type="submit">저장</button><span class="muted" id="ok" role="status"></span></div></form>
+  <h2>📣 다른 사람에게 소개하기</h2><div class="form"><p class="muted" style="margin:0 0 8px">함께하면 좋을 사람에게 앱 주소 · QR · 소개글을 보내요. 내 다이어리 내용은 담기지 않아요.</p>${window.MShare?MShare.button('diary','#3A6894'):''}</div>
   <h2>이 앱 쓰는 법</h2>
   <div class="form"><p><b>진행자</b> · ‘1년 플랜’에서 회기를 눌러 목표·활동·예시·노래 링크를 보고, 수업 화면에 ‘마음 탐정 게임’을 띄워 함께 풀어요.</p>
   <p><b>회원</b> · 휴대폰에 설치한 ‘마음 다이어리’ 앱의 ‘내 다이어리’에 매일 마음 날씨와 점수, 들은 노래를 적어요.</p>

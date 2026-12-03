@@ -149,6 +149,15 @@ public class MainActivity extends Activity {
         }
         /** 웹에서 만든 파일(PDF · 사진 · 엑셀 · 워드)을 저장하거나 카톡 · 메일 · 드라이브로 보냅니다. b64 = base64 */
         @JavascriptInterface
+        public void shareIntro(String title, String text) {
+            // 앱 소개글 보내기 (카톡 · 문자 · 메일 등 고르기)
+            runOnUiThread(() -> {
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                i.setType("text/plain"); i.putExtra(android.content.Intent.EXTRA_SUBJECT, title); i.putExtra(android.content.Intent.EXTRA_TEXT, text);
+                try { startActivity(android.content.Intent.createChooser(i, title + " 소개하기")); } catch (Exception e) { /* 보낼 앱 없음 */ }
+            });
+        }
+        @JavascriptInterface
         public void shareFile(String name, String mime, String b64) {
             runOnUiThread(() -> {
                 try {
