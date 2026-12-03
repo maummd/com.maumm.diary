@@ -102,6 +102,19 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 </style>
+<style id="fit-css">
+/* 글자 넘침 방지: 작은 화면 · 휴대폰 큰 글씨 설정에서도 버튼 글자가 밖으로 나가지 않게 */
+button,.btn,a.btn,[role=button],.chip,.pill{white-space:normal;overflow-wrap:anywhere;word-break:keep-all;min-width:0;max-width:100%;line-height:1.35}
+input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
+input[type=date],input[type=time],input[type=month],input[type=number]{min-width:0}
+label{min-width:0;overflow-wrap:anywhere}
+img,video,canvas{max-width:100%}
+table{max-width:100%}
+td,th{overflow-wrap:anywhere;word-break:keep-all}
+@media (max-width:380px){th,td{padding-left:4px;padding-right:4px}}
+.weather{display:flex!important;flex-wrap:wrap}.weather button{flex:1 1 44px;min-width:0}
+@media (max-width:340px){.weather svg{width:28px;height:28px}}
+</style>
 </head><body>
 
 
