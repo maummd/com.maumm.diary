@@ -123,6 +123,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]
 <script src="lib/maumm-scan.js"></script>
 <script src="lib/maumm-today.js"></script>
 <script src="lib/maumm-tests.js"></script>
+<script src="lib/maumm-ai.js"></script>
 <script>/*CLOUD*/</script>
 <script>
 const W={
@@ -308,6 +309,7 @@ function vDiary(){
   ${chart}
   <h2>나만의 플레이리스트</h2>
   <div class="form pl">${['힘낼 때','마음 가라앉힐 때','잠들 때'].map((t,i)=>`<label for="p${i}">${t}</label><div class="row"><input id="p${i}" type="text" value="${esc(pl[i]||'')}" placeholder="노래 제목 · 가수"><a class="btn" data-pl="${i}" href="#" target="_blank" rel="noopener">▶</a></div>`).join('')}</div>
+  ${window.MAI?`<div class="row" style="gap:8px;margin:6px 0 10px"><button class="btn" type="button" id="aiMood">🤖 AI와 마음 돌아보기</button><button class="btn" type="button" id="aiKey" style="background:#fff;color:var(--ink);border:1px solid var(--line)">${MAI.has()?'AI 연결 관리':'AI 연결하기 (무료)'}</button></div>`:''}
   <h2>지난 기록</h2><div class="log">${log.length?log.slice().reverse().slice(0,logAll?9999:20).map((e,ri)=>`<div class="entry">${W[e.w][1]}<div><b>${e.d} · ${W[e.w][0]} · ${e.a}→${e.b}점</b><p class="muted">${esc(e.s||'')}${e.n?' · '+esc(e.n):''}</p></div><button class="btn ghost" data-del="${log.length-1-ri}" aria-label="이 기록 지우기">지우기</button></div>`).join(''):'<p class="muted">아직 기록이 없어요. 위에서 오늘의 날씨를 골라 첫 기록을 저장해 보세요. (예: 11/26 · 구름 조금 · 5→7점 · 고향의 봄)</p>'}</div>
   ${log.length>20&&!logAll?`<button class="btn ghost" type="button" id="logMore" style="width:100%">지난 기록 ${log.length-20}개 더 보기</button>`:''}
   ${log.length?`<button class="btn ghost" type="button" id="logClr" style="width:100%;margin-top:6px;color:#B03A2E">🗑️ 기록 지우기 (기간 고르기)</button>`:''}
@@ -327,6 +329,9 @@ function vDiary(){
   ['a','b'].forEach(k=>{const r=document.getElementById('s'+k);r.oninput=()=>{draft[k]=+r.value;document.getElementById('v'+k).textContent=r.value}});
   document.getElementById('df').onsubmit=e=>{e.preventDefault();const t=new Date();const L=store.get('log',[]);L.push({d:fmt(t),iso:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,w:draft.w,a:draft.a,b:draft.b,s:document.getElementById('ss').value.trim(),n:document.getElementById('sn').value.trim()});store.set('log',L);vDiary();document.getElementById('saved').textContent='저장했어요'};
   V.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const L=store.get('log',[]),e=L[+b.dataset.del];if(!e)return;askDel(`${e.d} 기록을 지울까요?`,`${W[e.w][0]} · ${e.a}→${e.b}점${e.s?' · '+e.s:''}`,()=>{const L2=store.get('log',[]);L2.splice(+b.dataset.del,1);store.set('log',L2);vDiary();toast('기록을 지웠어요')})});
+  const ak=document.getElementById('aiKey');if(ak)ak.onclick=()=>MAI.setup({color:'#E8743B',onChange:()=>vDiary()});
+  const am=document.getElementById('aiMood');if(am)am.onclick=()=>MAI.panel({title:'마음 돌아보기',color:'#E8743B',intro:'최근 기록을 보고 마음 날씨의 흐름과 도움이 된 것을 함께 정리해요. 진단이나 치료가 아니에요.',build:()=>{const L=store.get('log',[]).slice(-28);if(!L.length)return {empty:'먼저 마음 날씨를 몇 번 기록해 주세요.'};
+    return {system:'따뜻하고 쉬운 말(존댓말)로, 판단하지 말고 격려하세요. 마음이 많이 힘들다는 내용이 있으면 믿을 만한 사람 · 담당 선생님 · 정신건강위기상담 109에 연락하도록 부드럽게 권하세요.',prompt:`음악 인지재활 프로그램 참여자의 최근 마음 날씨 기록입니다 (날짜 · 날씨 · 듣기 전→들은 뒤 점수(1~10) · 들은 노래 · 메모).\n${L.map(e=>`${e.d} · ${(W[e.w]||[''])[0]} · ${e.a}→${e.b} · ${e.s||''} · ${e.n||''}`).join('\n')}\n\n1) 최근 마음 날씨의 흐름을 2~3문장으로 2) 점수를 올려 준 노래 · 활동 3) 다음 한 주 해 볼 작은 실천 3가지 (노래 고르기 포함) 4) 응원 한 마디`}}});
   const lm=document.getElementById('logMore');if(lm)lm.onclick=()=>{logAll=true;vDiary()};
   const lc=document.getElementById('logClr');if(lc)lc.onclick=()=>logClear();
 }
